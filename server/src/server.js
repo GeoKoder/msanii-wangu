@@ -2,7 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import prisma from "./lib/prisma.js";
-import businessRoutes from "./routes/businessRoutes.js"
+import businessRoutes from "./routes/businessRoutes.js";
+import postRoutes from "./routes/postRoutes.js";
 
 dotenv.config();
 
@@ -42,7 +43,8 @@ app.get("/api/db-health", async (req, res) => {
 });
 
 // Business Routes
-app.use("/api/business", businessRoutes)
+app.use("/api/business", businessRoutes);
+app.use("/api/posts", postRoutes)
 
 // Start server
 app.listen(PORT, () => {
