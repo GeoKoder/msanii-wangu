@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  APPROVED
+  SCHEDULES
+  PUBLISHED
+}
+
+enum ContentType {
+  INSTAGRAM_POST
+  INSTAGRAM_STORY
+  FACEBOOK_POST
+  TIKTOK
+  LINKEDIN_POST
+  OTHER
+}
+
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+
+  business Business?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Business {
+  id                String   @id @default(cuid())
+  name              String
+  location          String?
+  services          String[]
+  audience          String
+  goals             String[]
+  brandVoiceSamples String[]
+  tone              String?
+  description       String?
+  website           String?
+  instagramHandle   String?
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  posts Post[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id          String      @id @default(cuid())
+  contentType ContentType @default(INSTAGRAM_POST)
+  caption     String
+  hashtags    String[]
+
+  scheduledAt DateTime
+  status      PostStatus @default(DRAFT)
+
+  photoUrl        String?
+  shootSuggestion String?
+  provider        String?
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([businessId])
+  @@index([scheduledAt])
+  @@index([status])
+}
+
+model KenyanEvent {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  startDate   DateTime
+  endDate     DateTime?
+  tags        String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startDate])
+}
