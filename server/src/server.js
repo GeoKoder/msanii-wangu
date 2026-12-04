@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import prisma from "./lib/prisma.js";
+import businessRoutes from "./routes/businessRoutes.js"
 
 dotenv.config();
 
@@ -19,6 +21,28 @@ app.get("/api/health", (req, res) => {
     message: "Msanii Wangu API is running!",
   });
 });
+
+// Database Health
+app.get("/api/db-health", async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      success: true,
+      message: "Database connected successfully!",
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Database connection failed.",
+    });
+  }
+});
+
+// Business Routes
+app.use("/api/business", businessRoutes)
 
 // Start server
 app.listen(PORT, () => {
