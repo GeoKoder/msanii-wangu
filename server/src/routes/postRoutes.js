@@ -1,6 +1,7 @@
 import express from "express";
 import prisma from "../lib/prisma.js";
 import { generateContent } from "../services/aiService.js";
+import { z } from "zod";
 
 const router = express.Router();
 
@@ -94,5 +95,65 @@ router.post("/generate", async (req, res) => {
     });
   }
 });
+
+const updatePostSchema = z.object({
+  caption: z.string().min(1).optional(),
+  hashtags: z.array(z.string()).optional(),
+  scheduledAt: z.string().datetime().optional(),
+  status: z.enum(["DRAFT", "APPROVED", "SCHEDULED", "PUBLISHED"]).optional(),
+  photoUrl: z.string().url().nullable().optional(),
+  shootSuggestion: z.string().nullable().optional(),
+}).refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided" }
+);
+
+router.patch("/:id", async (req, res) => {
+  try {
+    const validation = updatePostSchema.safeParse(req.body)
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid post data.",
+        errors: validation.error.issues,
+      })
+    }
+
+    const post = await prisma.post.findUnique({
+      where: { id: req.params.id },
+    })
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: "Post not found.",
+      })
+    }
+
+    const updatedPost = await prisma.post.update({
+      where: { id: req.params.id },
+      data: {
+        ...validation.data,
+        ...(validation.data.scheduledAt && {
+          scheduledAt: new Date(validation.data.scheduledAt),
+        }),
+      }
+    })
+
+    return res.status(200).json({
+      success: true,
+      message: "Post updated successfully.",
+      post: updatedPost,
+    })
+  } catch (error) {
+    console.error("Update post error:", error)
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update post.",
+    })
+  }
+})
 
 export default router;
