@@ -1,7 +1,7 @@
-import BusinessSetup from "./pages/BusinessSetup";
+import ContentDashboard from "./pages/ContentDashboard";
 
 function App() {
-  return <BusinessSetup />;
+  return <ContentDashboard />;
 }
 
 export default App;
