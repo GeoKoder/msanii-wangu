@@ -1,6 +1,9 @@
 import express from "express";
 import prisma from "../lib/prisma.js";
-import { generateContent } from "../services/aiService.js";
+import {
+  ContentGenerationError,
+  generateContent,
+} from "../services/aiService.js";
 import { z } from "zod";
 
 const router = express.Router();
@@ -75,6 +78,7 @@ router.post("/generate", async (req, res) => {
       data: result.posts.map((post) => ({
         ...post,
         scheduledAt: new Date(post.scheduledAt),
+        provider: result.provider,
         businessId: user.business.id,
         status: "DRAFT",
       })),
@@ -82,16 +86,23 @@ router.post("/generate", async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "30 content posts generated successfully.",
+      message: `${posts.count} content posts generated successfully.`,
       count: posts.count,
+      provider: result.provider,
     });
   } catch (error) {
     console.error("Content generation error:", error);
 
+    if (error instanceof ContentGenerationError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message: "Content generation faield.",
-      error: error.message,
+      message: "We couldn't save the generated content. Please try again.",
     });
   }
 });
