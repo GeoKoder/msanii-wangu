@@ -1,10 +1,13 @@
+import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
-import { LayoutDashboard, CalendarDays } from "lucide-react";
+import { Building2, CalendarDays, LayoutDashboard } from "lucide-react";
 
+import { businessAPI } from "./services/api";
 import ContentDashboard from "./pages/ContentDashboard";
 import ContentCalendar from "./pages/ContentCalendar";
+import BusinessSetup from "./pages/BusinessSetup";
 
-function Navigation() {
+function Navigation({ hasBusiness }) {
   const linkStyle = ({ isActive }) =>
     `flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition ${
       isActive
@@ -18,29 +21,117 @@ function Navigation() {
         Msanii <span className="text-purple-400">Wangu</span>
       </h1>
 
-      <NavLink to="/dashboard" className={linkStyle}>
-        <LayoutDashboard size={18} />
-        Dashboard
-      </NavLink>
+      {hasBusiness && (
+        <>
+          <NavLink to="/dashboard" className={linkStyle}>
+            <LayoutDashboard size={18} />
+            Dashboard
+          </NavLink>
 
-      <NavLink to="/calendar" className={linkStyle}>
-        <CalendarDays size={18} />
-        Content Calendar
+          <NavLink to="/calendar" className={linkStyle}>
+            <CalendarDays size={18} />
+            Content Calendar
+          </NavLink>
+        </>
+      )}
+
+      <NavLink to="/setup" className={linkStyle}>
+        <Building2 size={18} />
+        Business profile
       </NavLink>
     </aside>
   );
 }
 
 function AppLayout() {
+  const [business, setBusiness] = useState(null);
+  const [profileStatus, setProfileStatus] = useState("loading");
+
+  const loadBusiness = useCallback(async () => {
+    setProfileStatus("loading");
+
+    try {
+      const response = await businessAPI.get();
+      setBusiness(response.data.business);
+      setProfileStatus("found");
+    } catch (error) {
+      if (error.response?.status === 404) {
+        setBusiness(null);
+        setProfileStatus("missing");
+      } else {
+        setProfileStatus("error");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadBusiness();
+  }, [loadBusiness]);
+
+  if (profileStatus === "loading") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-6 text-gray-300">
+        <p>Loading your business profile...</p>
+      </main>
+    );
+  }
+
+  if (profileStatus === "error") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-6 text-white">
+        <div className="max-w-md text-center">
+          <h1 className="text-2xl font-semibold">We couldn’t load your profile</h1>
+          <p className="mt-3 text-gray-400">
+            Check that the API is running, then try again.
+          </p>
+          <button
+            type="button"
+            onClick={loadBusiness}
+            className="mt-6 rounded-lg bg-primary px-5 py-3 font-semibold"
+          >
+            Try again
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const hasBusiness = profileStatus === "found";
+
   return (
     <div className="min-h-screen bg-background md:flex">
-      <Navigation />
+      <Navigation hasBusiness={hasBusiness} />
 
       <div className="min-w-0 flex-1">
         <Routes>
-          <Route path="/dashboard" element={<ContentDashboard />} />
-          <Route path="/calendar" element={<ContentCalendar />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/"
+            element={<Navigate to={hasBusiness ? "/dashboard" : "/setup"} replace />}
+          />
+          <Route
+            path="/setup"
+            element={
+              <BusinessSetup
+                business={business}
+                onSaved={(savedBusiness) => {
+                  setBusiness(savedBusiness);
+                  setProfileStatus("found");
+                }}
+              />
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={hasBusiness ? <ContentDashboard /> : <Navigate to="/setup" replace />}
+          />
+          <Route
+            path="/calendar"
+            element={hasBusiness ? <ContentCalendar /> : <Navigate to="/setup" replace />}
+          />
+          <Route
+            path="*"
+            element={<Navigate to={hasBusiness ? "/dashboard" : "/setup"} replace />}
+          />
         </Routes>
       </div>
     </div>

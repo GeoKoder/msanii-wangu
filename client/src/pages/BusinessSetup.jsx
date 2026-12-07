@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { businessAPI } from "../services/api";
 
-function BusinessSetup() {
+function BusinessSetup({ business, onSaved }) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     location: "",
@@ -17,6 +19,23 @@ function BusinessSetup() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!business) return;
+
+    setFormData({
+      name: business.name ?? "",
+      location: business.location ?? "",
+      services: business.services?.join(", ") ?? "",
+      audience: business.audience ?? "",
+      goals: business.goals?.join(", ") ?? "",
+      brandVoiceSamples: business.brandVoiceSamples?.join("\n") ?? "",
+      tone: business.tone ?? "Professional",
+      description: business.description ?? "",
+      website: business.website ?? "",
+      instagramHandle: business.instagramHandle ?? "",
+    });
+  }, [business]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -63,12 +82,9 @@ function BusinessSetup() {
         instagramHandle: toStringValue(formData.instagramHandle),
       };
 
-      console.log("Business payload:", payload);
-
       const response = await businessAPI.create(payload);
-
-      console.log("Business saved:", response.data);
-      alert("Business profile saved successfully");
+      onSaved(response.data.business);
+      navigate("/dashboard");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -237,7 +253,11 @@ function BusinessSetup() {
             disabled={loading}
             className="w-full rounded-lg bg-purple-600 py-3 font-semibold transition hover:bg-purple-700 disabled:opacity-50"
           >
-            {loading ? "Saving..." : "Save business profile"}
+            {loading
+              ? "Saving..."
+              : business
+                ? "Update business profile"
+                : "Save business profile"}
           </button>
         </form>
       </div>

@@ -3,6 +3,35 @@ import prisma from "../lib/prisma.js";
 
 const router = express.Router();
 
+// GET /api/business - load the single demo business profile
+router.get("/", async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: "demo@msaniiwangu.com" },
+      include: { business: true },
+    });
+
+    if (!user?.business) {
+      return res.status(404).json({
+        success: false,
+        message: "Business profile not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      business: user.business,
+    });
+  } catch (error) {
+    console.error("Fetch business error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load business profile.",
+    });
+  }
+});
+
 // POST /api/business
 router.post("/", async (req, res) => {
   try {

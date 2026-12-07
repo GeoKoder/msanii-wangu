@@ -8,6 +8,7 @@ const api = axios.create({
 });
 
 export const businessAPI = {
+  get: () => api.get("/business"),
   create: (data) => api.post("/business", data),
 };
 
