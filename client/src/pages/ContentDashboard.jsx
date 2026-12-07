@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { postsAPI } from "../services/api";
 import { Sparkles, Loader2 } from "lucide-react";
 
@@ -11,6 +12,13 @@ function ContentDashboard() {
   const [editForm, setEditForm] = useState({
     caption: "",
     hashtags: "",
+  });
+
+  const now = Date.now();
+  const thirtyDaysFromNow = now + 30 * 24 * 60 * 60 * 1000;
+  const upcomingPosts = posts.filter((post) => {
+    const scheduledAt = new Date(post.scheduledAt).getTime();
+    return scheduledAt >= now && scheduledAt < thirtyDaysFromNow;
   });
 
   function handleEdit(post) {
@@ -114,7 +122,7 @@ function ContentDashboard() {
 
             <button
               onClick={handleGenerate}
-              disabled={loading}
+              disabled={loading || upcomingPosts.length > 0}
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
@@ -131,25 +139,43 @@ function ContentDashboard() {
             </button>
           </div>
 
-          {error && <p className="mt-6 text-sm text-red-400">{error}</p>}
+          {upcomingPosts.length > 0 && (
+            <p className="mt-6 text-sm text-gray-400">
+              You already have {upcomingPosts.length} upcoming post{upcomingPosts.length === 1 ? "" : "s"}.
+              Review or reschedule your plan in the{" "}
+              <Link to="/calendar" className="font-medium text-purple-300 hover:text-purple-200">content calendar</Link>
+              {" "}before generating another batch.
+            </p>
+          )}
+
+          {error && <p className="mt-4 text-sm text-red-400" role="alert">{error}</p>}
         </section>
 
         <section className="mt-10">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Generated posts</h2>
+            <h2 className="text-xl font-semibold">Upcoming posts</h2>
 
-            <span className="text-sm text-gray-400">{posts.length} posts</span>
+            <span className="text-sm text-gray-400">{upcomingPosts.length} posts</span>
           </div>
 
-          {posts.length === 0 ? (
+          {upcomingPosts.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/20 p-12 text-center">
               <Sparkles className="mx-auto mb-4 text-purple-400" size={32} />
 
-              <p className="text-gray-400">Your content calendar is waiting.</p>
+              <p className="text-gray-400">
+                {posts.length === 0
+                  ? "Your content calendar is waiting. Generate your first 30-day plan."
+                  : "No posts are scheduled in the next 30 days."}
+              </p>
+              {posts.length > 0 && (
+                <Link to="/calendar" className="mt-3 inline-block text-sm font-medium text-purple-300 hover:text-purple-200">
+                  View older posts in the calendar
+                </Link>
+              )}
             </div>
           ) : (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => (
+              {upcomingPosts.map((post) => (
                 <article
                   key={post.id}
                   className="rounded-xl border border-white/10 bg-surface p-5"

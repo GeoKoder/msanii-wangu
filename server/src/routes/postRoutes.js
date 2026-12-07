@@ -8,6 +8,18 @@ import { z } from "zod";
 
 const router = express.Router();
 
+const getUpcomingPlanCount = (businessId) => {
+  const now = new Date();
+  const end = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+  return prisma.post.count({
+    where: {
+      businessId,
+      scheduledAt: { gte: now, lt: end },
+    },
+  });
+};
+
 // GET /api/posts
 router.get("/", async (req, res) => {
   try {
@@ -70,8 +82,25 @@ router.post("/generate", async (req, res) => {
       });
     }
 
+    const existingPlanCount = await getUpcomingPlanCount(user.business.id);
+    if (existingPlanCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `You already have ${existingPlanCount} post${existingPlanCount === 1 ? "" : "s"} in the next 30 days. Review your current plan in the calendar before generating another batch.`,
+      });
+    }
+
     // Generate content using AI
     const result = await generateContent(user.business);
+
+    // Check again before saving in case another request created a plan while AI was generating.
+    const planCreatedDuringGeneration = await getUpcomingPlanCount(user.business.id);
+    if (planCreatedDuringGeneration > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "A content plan was created while this batch was generating. No duplicate posts were saved.",
+      });
+    }
 
     // Save generated posts in PostgreSQL
     const posts = await prisma.post.createMany({
