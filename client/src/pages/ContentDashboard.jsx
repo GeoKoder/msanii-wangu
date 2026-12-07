@@ -6,6 +6,36 @@ function ContentDashboard() {
   const [loading, setLoading] = useState(false);
   const [posts, setPosts] = useState([]);
   const [error, setError] = useState("");
+  const [editingPostId, setEditingPostId] = useState(null);
+
+  const [editForm, setEditForm] = useState({
+    caption: "",
+    hashtags: "",
+  });
+
+  function handleEdit(post) {
+    setEditingPostId(post.id);
+
+    setEditForm({
+      caption: post.caption,
+      hashtags: post.hashtags.join(" "),
+    });
+  }
+
+  async function handleSaveEdit(postId) {
+    try {
+      await postsAPI.update(postId, {
+        caption: editForm.caption,
+        hashtags: editForm.hashtags.split(/\s+/).filter(Boolean),
+      });
+
+      setEditingPostId(null);
+      await fetchPosts();
+    } catch (err) {
+      console.error("Post update failed:", err);
+      setError("Unable to update post.");
+    }
+  }
 
   async function fetchPosts() {
     try {
@@ -20,24 +50,39 @@ function ContentDashboard() {
   }
 
   async function handleGenerate() {
-  try {
-    setLoading(true);
-    setError("");
+    try {
+      setLoading(true);
+      setError("");
 
-    await postsAPI.generate();
+      await postsAPI.generate();
 
-    await fetchPosts();
-  } catch (err) {
-    console.error("Content generation error:", err);
+      await fetchPosts();
+    } catch (err) {
+      console.error("Content generation error:", err);
 
-    setError(
-      err.response?.data?.message ||
-      "Unable to generate content. Please try again."
-    );
-  } finally {
-    setLoading(false);
+      setError(
+        err.response?.data?.message ||
+          "Unable to generate content. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   }
-}
+
+  async function handleApprove(postId) {
+    try {
+      await postsAPI.update(postId, {
+        status: "APPROVED",
+      });
+
+      await fetchPosts();
+    } catch (err) {
+      console.error("Post approval failed:", err);
+
+      setError(err.response?.data?.message || "Unable to approve post.");
+    }
+  }
+
   useEffect(() => {
     fetchPosts();
   }, []);
@@ -119,17 +164,85 @@ function ContentDashboard() {
                     </span>
                   </div>
 
-                  <p className="mb-4 text-sm leading-6 text-gray-200">
-                    {post.caption}
-                  </p>
+                  {editingPostId === post.id ? (
+                    <div className="space-y-3">
+                      <textarea
+                        value={editForm.caption}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            caption: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/10 bg-[#25252d] p-3 text-sm text-white"
+                        rows={5}
+                      />
 
-                  <p className="mb-4 text-sm text-purple-300">
-                    {post.hashtags.join(" ")}
-                  </p>
+                      <input
+                        value={editForm.hashtags}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            hashtags: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/10 bg-[#25252d] p-3 text-sm text-white"
+                        placeholder="#fashion #style"
+                      />
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleSaveEdit(post.id)}
+                          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold"
+                        >
+                          Save changes
+                        </button>
+
+                        <button
+                          onClick={() => setEditingPostId(null)}
+                          className="rounded-lg bg-white/10 px-4 py-2 text-sm"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="mb-4 text-sm leading-6 text-gray-200">
+                        {post.caption}
+                      </p>
+
+                      <p className="mb-4 text-sm text-purple-300">
+                        {post.hashtags.join(" ")}
+                      </p>
+
+                      <button
+                        onClick={() => handleEdit(post)}
+                        className="text-sm font-medium text-purple-400 hover:text-purple-300"
+                      >
+                        Edit post
+                      </button>
+                    </>
+                  )}
 
                   <p className="text-xs text-gray-500">
                     {new Date(post.scheduledAt).toLocaleDateString()}
                   </p>
+
+                  {post.status === "DRAFT" && (
+                    <button
+                      onClick={() => handleApprove(post.id)}
+                      className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent"
+                    >
+                      Approve post
+                    </button>
+                  )}
+
+                  {post.status === "APPROVED" && (
+                    <p className="mt-4 text-sm font-medium text-green-400">
+                      ✓ Approved
+                    </p>
+                  )}
                 </article>
               ))}
             </div>
