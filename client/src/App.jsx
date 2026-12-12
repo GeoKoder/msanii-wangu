@@ -17,9 +17,17 @@ function Navigation({ hasBusiness }) {
 
   return (
     <aside className="flex flex-col gap-3 border-b border-white/10 bg-surface p-4 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
-      <h1 className="mb-6 px-4 text-xl font-bold text-white">
-        Msanii <span className="text-purple-400">Wangu</span>
-      </h1>
+      <div className="mb-6 flex items-center gap-3 px-4">
+        <img
+          src="/msanii-wangu-icon.png"
+          alt=""
+          aria-hidden="true"
+          className="h-10 w-10 rounded-xl object-cover"
+        />
+        <h1 className="text-xl font-bold text-white">
+          Msanii <span className="text-purple-400">Wangu</span>
+        </h1>
+      </div>
 
       {hasBusiness && (
         <>
