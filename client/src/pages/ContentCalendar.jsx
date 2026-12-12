@@ -149,11 +149,11 @@ function ContentCalendar() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-white">
+    <main className="min-h-screen bg-background px-3 py-6 text-white sm:px-6 sm:py-10">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8">
           <p className="mb-2 text-sm font-semibold text-purple-400">MSANII WANGU</p>
-          <h1 className="text-3xl font-bold">Content calendar</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Content calendar</h1>
           <p className="mt-2 text-gray-400">Organize and reschedule your upcoming content.</p>
         </header>
 
@@ -164,12 +164,12 @@ function ContentCalendar() {
 
         {error && <p className="mb-4 text-sm text-red-400" role="alert">{error}</p>}
 
-        <section className="rounded-2xl border border-white/10 bg-surface p-5" data-color-scheme="dark">
+        <section className="rounded-2xl border border-white/10 bg-surface p-2 sm:p-5" data-color-scheme="dark">
           <FullCalendar
             plugins={[dayGridPlugin, interactionPlugin, monarchThemePlugin]}
             themeSystem="monarch"
             initialView="dayGridMonth"
-            headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth" }}
+            headerToolbar={{ left: "prev,next today", center: "title", right: "" }}
             events={events}
             editable
             eventDrop={handleEventDrop}
@@ -183,7 +183,7 @@ function ContentCalendar() {
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setSelectedPost(null);
         }}>
-          <aside role="dialog" aria-modal="true" aria-labelledby="post-panel-title" className="h-full w-full max-w-xl overflow-y-auto border-l border-white/10 bg-[#191820] p-6 shadow-2xl sm:p-8">
+          <aside role="dialog" aria-modal="true" aria-labelledby="post-panel-title" className="h-full w-full max-w-xl overflow-y-auto border-l border-white/10 bg-[#191820] p-4 shadow-2xl sm:p-8">
             <div className="mb-8 flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-purple-300">{selectedPost.contentType} · {selectedPost.status}</p>

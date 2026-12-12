@@ -96,19 +96,19 @@ function ContentDashboard() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-white">
+    <main className="min-h-screen bg-background px-4 py-6 text-white sm:px-6 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <header className="mb-10">
           <p className="mb-2 text-sm font-semibold text-purple-400">
             MSANII WANGU
           </p>
 
-          <h1 className="text-3xl font-bold">Your content dashboard</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Your content dashboard</h1>
 
           <p className="mt-2 text-gray-400">Your content, handled.</p>
         </header>
 
-        <section className="rounded-2xl border border-white/10 bg-surface p-8">
+        <section className="rounded-2xl border border-white/10 bg-surface p-5 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-xl font-semibold">
@@ -151,7 +151,7 @@ function ContentDashboard() {
           {error && <p className="mt-4 text-sm text-red-400" role="alert">{error}</p>}
         </section>
 
-        <section className="mt-10">
+        <section className="mt-8 sm:mt-10">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Upcoming posts</h2>
 
@@ -178,7 +178,7 @@ function ContentDashboard() {
               {upcomingPosts.map((post) => (
                 <article
                   key={post.id}
-                  className="rounded-xl border border-white/10 bg-surface p-5"
+                  className="rounded-xl border border-white/10 bg-surface p-4 sm:p-5"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <span className="text-xs text-purple-400">

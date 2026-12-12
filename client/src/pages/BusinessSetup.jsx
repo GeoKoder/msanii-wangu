@@ -101,7 +101,7 @@ function BusinessSetup({ business, onSaved }) {
     "w-full rounded-lg border border-white/10 bg-[#25252d] px-4 py-3 text-white outline-none focus:border-purple-500";
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 text-white">
+    <main className="min-h-screen bg-background px-4 py-6 text-white sm:py-10">
       <div className="mx-auto max-w-2xl">
         <p className="mb-2 text-sm font-semibold text-purple-400">
           MSANII WANGU

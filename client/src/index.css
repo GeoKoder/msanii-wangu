@@ -6,3 +6,39 @@
   --color-background: #111114;
   --color-surface: #1c1c22;
 }
+
+@media (max-width: 639px) {
+  .fc .fc-toolbar {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 1.125rem;
+  }
+
+  .fc .fc-button {
+    padding: 0.4em 0.55em;
+    font-size: 0.8rem;
+  }
+
+  .fc .fc-daygrid-day-number {
+    padding: 2px;
+    font-size: 0.75rem;
+  }
+
+  .fc .fc-daygrid-event {
+    overflow: hidden;
+  }
+
+  .fc .fc-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

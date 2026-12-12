@@ -1,53 +1,116 @@
 import { useCallback, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
-import { Building2, CalendarDays, LayoutDashboard } from "lucide-react";
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
+import { Building2, CalendarDays, LayoutDashboard, Menu, X } from "lucide-react";
 
 import { businessAPI } from "./services/api";
 import ContentDashboard from "./pages/ContentDashboard";
 import ContentCalendar from "./pages/ContentCalendar";
 import BusinessSetup from "./pages/BusinessSetup";
 
-function Navigation({ hasBusiness }) {
+function Brand() {
+  return (
+    <div className="flex items-center gap-3">
+      <img
+        src="/msanii-wangu-icon.png"
+        alt=""
+        aria-hidden="true"
+        className="h-10 w-10 rounded-xl object-cover"
+      />
+      <span className="text-xl font-bold text-white">
+        Msanii <span className="text-purple-400">Wangu</span>
+      </span>
+    </div>
+  );
+}
+
+function NavigationLinks({ hasBusiness, onNavigate, className = "" }) {
   const linkStyle = ({ isActive }) =>
-    `flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition ${
+    `flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
       isActive
         ? "bg-primary text-white"
         : "text-gray-400 hover:bg-white/5 hover:text-white"
     }`;
 
   return (
-    <aside className="flex flex-col gap-3 border-b border-white/10 bg-surface p-4 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
-      <div className="mb-6 flex items-center gap-3 px-4">
-        <img
-          src="/msanii-wangu-icon.png"
-          alt=""
-          aria-hidden="true"
-          className="h-10 w-10 rounded-xl object-cover"
-        />
-        <h1 className="text-xl font-bold text-white">
-          Msanii <span className="text-purple-400">Wangu</span>
-        </h1>
-      </div>
-
+    <nav className={className} aria-label="Primary navigation">
       {hasBusiness && (
         <>
-          <NavLink to="/dashboard" className={linkStyle}>
-            <LayoutDashboard size={18} />
+          <NavLink to="/dashboard" className={linkStyle} onClick={onNavigate}>
+            <LayoutDashboard size={18} aria-hidden="true" />
             Dashboard
           </NavLink>
 
-          <NavLink to="/calendar" className={linkStyle}>
-            <CalendarDays size={18} />
+          <NavLink to="/calendar" className={linkStyle} onClick={onNavigate}>
+            <CalendarDays size={18} aria-hidden="true" />
             Content Calendar
           </NavLink>
         </>
       )}
 
-      <NavLink to="/setup" className={linkStyle}>
-        <Building2 size={18} />
+      <NavLink to="/setup" className={linkStyle} onClick={onNavigate}>
+        <Building2 size={18} aria-hidden="true" />
         Business profile
       </NavLink>
-    </aside>
+    </nav>
+  );
+}
+
+function Navigation({ hasBusiness }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
+  return (
+    <>
+      <aside className="hidden flex-col gap-3 border-r border-white/10 bg-surface p-4 md:flex md:min-h-screen md:w-64">
+        <div className="mb-6 px-4">
+          <Brand />
+        </div>
+        <NavigationLinks hasBusiness={hasBusiness} className="flex flex-col gap-3" />
+      </aside>
+
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-surface/95 px-4 py-3 backdrop-blur md:hidden">
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <Brand />
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-primary-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+          >
+            {mobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
+
+        <div
+          id="mobile-primary-navigation"
+          hidden={!mobileMenuOpen}
+          className="border-t border-white/10 pb-1 pt-3"
+        >
+          <NavigationLinks
+            hasBusiness={hasBusiness}
+            onNavigate={() => setMobileMenuOpen(false)}
+            className="flex flex-col gap-1"
+          />
+        </div>
+      </header>
+    </>
   );
 }
 
