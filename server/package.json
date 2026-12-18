@@ -7,7 +7,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build": "echo \"No build step\""
   },
   "keywords": [],
   "author": "",
