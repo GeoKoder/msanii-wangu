@@ -18,12 +18,14 @@ router.get("/", async (req, res) => {
       });
     }
 
+    req.log.info({ businessId: user.business.id }, "business.profile.loaded");
+
     return res.status(200).json({
       success: true,
       business: user.business,
     });
   } catch (error) {
-    console.error("Fetch business error:", error);
+    req.log.error({ err: error }, "business.profile.load_failed");
 
     return res.status(500).json({
       success: false,
@@ -94,13 +96,15 @@ router.post("/", async (req, res) => {
       },
     });
 
+    req.log.info({ businessId: business.id }, "business.profile.saved");
+
     return res.status(201).json({
       success: true,
       message: "Business profile saved successfully.",
       business,
     });
   } catch (error) {
-    console.error("Create business error:", error);
+    req.log.error({ err: error }, "business.profile.save_failed");
 
     return res.status(500).json({
       success: false,

@@ -8,6 +8,7 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";
 import "@fullcalendar/react/themes/monarch/palettes/purple.css";
 import { postsAPI } from "../services/api";
+import { reportError } from "../services/reportError";
 
 const nairobiDateParts = (date) => {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -65,6 +66,7 @@ function ContentCalendar() {
       setEvents(calendarEventsFor(posts));
       setSelectedPost((current) => current ? posts.find((post) => post.id === current.id) ?? null : null);
     } catch (err) {
+      reportError(err, { action: "load-calendar" });
       console.error("Calendar loading failed:", err);
       setError("Unable to load your content calendar.");
     } finally {
@@ -81,6 +83,7 @@ function ContentCalendar() {
       await postsAPI.update(info.event.id, { scheduledAt: info.event.start.toISOString() });
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "reschedule-post", postId: info.event.id });
       console.error("Rescheduling failed:", err);
       info.revert();
       setError("Unable to reschedule this post.");
@@ -120,6 +123,7 @@ function ContentCalendar() {
       setIsEditing(false);
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "save-calendar-post", postId: selectedPost.id });
       console.error("Saving post failed:", err);
       setError(err.response?.data?.message ?? "Unable to save this post. Please try again.");
     } finally {
@@ -137,6 +141,7 @@ function ContentCalendar() {
       setSelectedPost(response.data.post);
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "toggle-post-approval", postId: selectedPost.id });
       console.error("Updating approval failed:", err);
       setError(err.response?.data?.message ?? "Unable to update approval. Please try again.");
     } finally {

@@ -1,12 +1,20 @@
-// tests/example.test.js
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from "vitest";
+import { ContentGenerationError } from "../src/services/aiService.js";
 
-describe('Basic sanity check', () => {
-  it('should confirm that 1 + 1 equals 2', () => {
-    expect(1 + 1).toBe(2);
+describe("ContentGenerationError", () => {
+  it("defaults to a bad-gateway status for provider failures", () => {
+    const error = new ContentGenerationError("Provider failed");
+
+    expect(error).toMatchObject({
+      name: "ContentGenerationError",
+      message: "Provider failed",
+      statusCode: 502,
+    });
   });
 
-  it('should confirm that strings concatenate', () => {
-    expect('hello' + ' ' + 'world').toBe('hello world');
+  it("preserves an explicit HTTP status code", () => {
+    const error = new ContentGenerationError("Provider not configured", 503);
+
+    expect(error.statusCode).toBe(503);
   });
 });

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { businessAPI } from "../services/api";
+import { reportError } from "../services/reportError";
+
 
 function BusinessSetup({ business, onSaved }) {
   const navigate = useNavigate();
@@ -86,6 +88,7 @@ function BusinessSetup({ business, onSaved }) {
       onSaved(response.data.business);
       navigate("/dashboard");
     } catch (err) {
+      reportError(err, { action: "save-business-profile" });
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||

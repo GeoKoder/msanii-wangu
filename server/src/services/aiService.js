@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { z } from "zod";
+import { logger as defaultLogger } from "../lib/logger.js";
 
 const ContentTypeSchema = z.enum([
   "INSTAGRAM_POST",
@@ -168,12 +169,15 @@ async function generateWithOpenAI(prompt) {
   return content;
 }
 
-async function generateValidated(provider, generate, prompt, generatedAt) {
+async function generateValidated(provider, generate, prompt, generatedAt, logger) {
   try {
     const response = await generate(prompt);
     return parseAndValidatePosts(response, generatedAt);
   } catch (firstError) {
-    console.warn(`${provider} generation failed; retrying once:`, firstError.message);
+    logger.warn(
+      { provider, err: firstError },
+      "ai.provider.retrying_after_invalid_response",
+    );
 
     const retryPrompt = `${prompt}\n\nYour previous response failed validation: ${firstError.message.slice(0, 500)}. Return a complete corrected JSON response that satisfies every requirement.`;
     const response = await generate(retryPrompt);
@@ -181,7 +185,7 @@ async function generateValidated(provider, generate, prompt, generatedAt) {
   }
 }
 
-export async function generateContent(business) {
+export async function generateContent(business, { logger = defaultLogger } = {}) {
   const generatedAt = new Date();
   const prompt = buildPrompt(business, generatedAt);
   const providers = [];
@@ -203,15 +207,15 @@ export async function generateContent(business) {
   const failures = [];
   for (const [provider, generate] of providers) {
     try {
-      const posts = await generateValidated(provider, generate, prompt, generatedAt);
+      const posts = await generateValidated(provider, generate, prompt, generatedAt, logger);
       return { posts, provider };
     } catch (error) {
-      console.error(`${provider} generation failed after retry:`, error.message);
-      failures.push({ provider, message: error.message });
+      logger.error({ provider, err: error }, "ai.provider.failed");
+      failures.push(provider);
     }
   }
 
-  console.error("All configured AI providers failed:", failures);
+  logger.error({ providers: failures }, "ai.providers.exhausted");
   throw new ContentGenerationError(
     "We couldn't generate a valid 30-day content plan. No posts were saved; please try again.",
   );

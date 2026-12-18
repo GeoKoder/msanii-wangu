@@ -48,13 +48,15 @@ router.get("/", async (req, res) => {
       },
     });
 
+    req.log.info({ businessId: user.business.id, count: posts.length }, "posts.listed");
+
     return res.status(200).json({
       success: true,
       count: posts.length,
       posts,
     });
   } catch (error) {
-    console.error("Fetch posts error:", error);
+    req.log.error({ err: error }, "posts.list_failed");
 
     return res.status(500).json({
       success: false,
@@ -84,6 +86,11 @@ router.post("/generate", async (req, res) => {
 
     const existingPlanCount = await getUpcomingPlanCount(user.business.id);
     if (existingPlanCount > 0) {
+      req.log.warn(
+        { businessId: user.business.id, upcomingPostCount: existingPlanCount },
+        "posts.generation_conflict",
+      );
+
       return res.status(409).json({
         success: false,
         message: `You already have ${existingPlanCount} post${existingPlanCount === 1 ? "" : "s"} in the next 30 days. Review your current plan in the calendar before generating another batch.`,
@@ -91,11 +98,16 @@ router.post("/generate", async (req, res) => {
     }
 
     // Generate content using AI
-    const result = await generateContent(user.business);
+    const result = await generateContent(user.business, { logger: req.log });
 
     // Check again before saving in case another request created a plan while AI was generating.
     const planCreatedDuringGeneration = await getUpcomingPlanCount(user.business.id);
     if (planCreatedDuringGeneration > 0) {
+      req.log.warn(
+        { businessId: user.business.id, upcomingPostCount: planCreatedDuringGeneration },
+        "posts.generation_race_conflict",
+      );
+
       return res.status(409).json({
         success: false,
         message: "A content plan was created while this batch was generating. No duplicate posts were saved.",
@@ -113,6 +125,11 @@ router.post("/generate", async (req, res) => {
       })),
     });
 
+    req.log.info(
+      { businessId: user.business.id, count: posts.count, provider: result.provider },
+      "posts.generated",
+    );
+
     return res.status(201).json({
       success: true,
       message: `${posts.count} content posts generated successfully.`,
@@ -120,7 +137,7 @@ router.post("/generate", async (req, res) => {
       provider: result.provider,
     });
   } catch (error) {
-    console.error("Content generation error:", error);
+    req.log.error({ err: error }, "posts.generation_failed");
 
     if (error instanceof ContentGenerationError) {
       return res.status(error.statusCode).json({
@@ -181,13 +198,18 @@ router.patch("/:id", async (req, res) => {
       }
     })
 
+    req.log.info(
+      { postId: req.params.id, updatedFields: Object.keys(validation.data) },
+      "post.updated",
+    );
+
     return res.status(200).json({
       success: true,
       message: "Post updated successfully.",
       post: updatedPost,
     })
   } catch (error) {
-    console.error("Update post error:", error)
+    req.log.error({ err: error, postId: req.params.id }, "post.update_failed")
 
     return res.status(500).json({
       success: false,

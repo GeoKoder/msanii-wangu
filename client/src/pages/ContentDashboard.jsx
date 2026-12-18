@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { postsAPI } from "../services/api";
+import { reportError } from "../services/reportError";
+
 import { Sparkles, Loader2 } from "lucide-react";
 
 function ContentDashboard() {
@@ -40,6 +42,7 @@ function ContentDashboard() {
       setEditingPostId(null);
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "edit-post", postId });
       console.error("Post update failed:", err);
       setError("Unable to update post.");
     }
@@ -52,6 +55,7 @@ function ContentDashboard() {
       const response = await postsAPI.getAll();
       setPosts(response.data.posts);
     } catch (err) {
+      reportError(err, { action: "load-posts" });
       console.error("Fetching posts failed:", err);
       setError("Unable to load your saved posts.");
     }
@@ -66,6 +70,7 @@ function ContentDashboard() {
 
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "generate-content-plan" });
       console.error("Content generation error:", err);
 
       setError(
@@ -85,6 +90,7 @@ function ContentDashboard() {
 
       await fetchPosts();
     } catch (err) {
+      reportError(err, { action: "approve-post", postId });
       console.error("Post approval failed:", err);
 
       setError(err.response?.data?.message || "Unable to approve post.");

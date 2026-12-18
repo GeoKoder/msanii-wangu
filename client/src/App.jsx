@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "re
 import { Building2, CalendarDays, LayoutDashboard, Menu, X } from "lucide-react";
 
 import { businessAPI } from "./services/api";
+import { reportError } from "./services/reportError";
 import ContentDashboard from "./pages/ContentDashboard";
 import ContentCalendar from "./pages/ContentCalendar";
 import BusinessSetup from "./pages/BusinessSetup";
@@ -130,6 +131,7 @@ function AppLayout() {
         setBusiness(null);
         setProfileStatus("missing");
       } else {
+        reportError(error, { action: "load-business-profile" });
         setProfileStatus("error");
       }
     }
